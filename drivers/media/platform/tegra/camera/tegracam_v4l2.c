@@ -136,8 +136,43 @@ static struct v4l2_subdev_video_ops v4l2sd_video_ops = {
 	.g_input_status = v4l2sd_g_input_status,
 };
 
+static long v4l2sd_command(struct v4l2_subdev *sd, unsigned int cmd, void *arg)
+{
+	struct i2c_client *client = v4l2_get_subdevdata(sd);
+	struct camera_common_data *s_data = to_camera_common_data(&client->dev);
+	struct camera_common_sensor_ops *sensor_ops;
+	long err;
+
+	if (cmd != TEGRACAM_SD_CMD_READY_TO_STREAM)
+		return -ENOIOCTLCMD;
+
+	if (!s_data) {
+		return -EINVAL;
+	}
+
+	sensor_ops = s_data->ops;
+	/* sensor driver without a check: always ready */
+	if (!sensor_ops || !sensor_ops->ready_to_stream) {
+		return 0;
+	}
+
+	if (!try_module_get(s_data->owner)) {
+		return -ENODEV;
+	}
+
+	err = sensor_ops->ready_to_stream(to_tegracam_device(s_data));
+	if (err) {
+		dev_err(&client->dev, "%s: not ready to stream (%ld)\n", __func__, err);
+	}
+
+	module_put(s_data->owner);
+
+	return err;
+}
+
 static struct v4l2_subdev_core_ops v4l2sd_core_ops = {
 	.s_power	= camera_common_s_power,
+	.command	= v4l2sd_command,
 };
 
 static int v4l2sd_get_fmt(struct v4l2_subdev *sd,

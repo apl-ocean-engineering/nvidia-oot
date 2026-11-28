@@ -95,6 +95,11 @@ static const struct camera_common_colorfmt camera_common_color_fmts[] = {
 		V4L2_PIX_FMT_SRGGB8,
 	},
 	{
+		MEDIA_BUS_FMT_SGBRG8_1X8,
+		V4L2_COLORSPACE_SRGB,
+		V4L2_PIX_FMT_SGBRG8,
+	},
+	{
 		MEDIA_BUS_FMT_YUYV8_1X16,
 		V4L2_COLORSPACE_SRGB,
 		V4L2_PIX_FMT_YUYV,
@@ -138,6 +143,26 @@ static const struct camera_common_colorfmt camera_common_color_fmts[] = {
 		MEDIA_BUS_FMT_VYUY8_2X8,
 		V4L2_COLORSPACE_SRGB,
 		V4L2_PIX_FMT_VYUY,
+	},
+	{
+		MEDIA_BUS_FMT_Y8_1X8,
+		V4L2_COLORSPACE_RAW,
+		V4L2_PIX_FMT_GREY,
+	},
+	{
+		MEDIA_BUS_FMT_Y10_1X10,
+		V4L2_COLORSPACE_RAW,
+		V4L2_PIX_FMT_Y10,
+	},
+	{
+		MEDIA_BUS_FMT_Y12_1X12,
+		V4L2_COLORSPACE_RAW,
+		V4L2_PIX_FMT_Y12,
+	},
+	{
+		MEDIA_BUS_FMT_Y14_1X14,
+		V4L2_COLORSPACE_RAW,
+		V4L2_PIX_FMT_Y14,
 	},
 	{
 		MEDIA_BUS_FMT_SBGGR10_1X10,

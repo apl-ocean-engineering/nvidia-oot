@@ -2486,6 +2486,32 @@ static int tegra_channel_s_input(struct file *file, void *priv, unsigned int i)
 	return 0;
 }
 
+/*
+ * Ask the sensor subdev before starting the stream whether its current
+ * configuration (format, binning, ...) is valid, and reject STREAMON otherwise.
+ * Subdevs that do not implement the command are not affected.
+ */
+static int tegra_channel_streamon(struct file *file, void *priv,
+			enum v4l2_buf_type i)
+{
+	struct video_device *vdev = video_devdata(file);
+	struct tegra_channel *chan = vb2_get_drv_priv(vdev->queue);
+	long ret;
+
+	if (chan->subdev_on_csi) {
+		ret = v4l2_subdev_call(chan->subdev_on_csi, core, command,
+				TEGRACAM_SD_CMD_READY_TO_STREAM, NULL);
+		if (ret && ret != -ENOIOCTLCMD) {
+			dev_err(chan->vi->dev, "%s: sensor not ready to stream (%ld)\n",
+				__func__, ret);
+			return -EINVAL;
+		}
+	}
+
+	/* includes the queue ownership (busy) check and vb2_streamon() */
+	return vb2_ioctl_streamon(file, priv, i);
+}
+
 static int tegra_channel_log_status(struct file *file, void *priv)
 {
 	struct tegra_channel *chan = video_drvdata(file);
@@ -2549,7 +2575,7 @@ static const struct v4l2_ioctl_ops tegra_channel_ioctl_ops = {
 	.vidioc_dqbuf			= vb2_ioctl_dqbuf,
 	.vidioc_create_bufs		= vb2_ioctl_create_bufs,
 	.vidioc_expbuf			= vb2_ioctl_expbuf,
-	.vidioc_streamon		= vb2_ioctl_streamon,
+	.vidioc_streamon		= tegra_channel_streamon,
 	.vidioc_streamoff		= vb2_ioctl_streamoff,
 	.vidioc_g_edid			= tegra_channel_g_edid,
 	.vidioc_s_edid			= tegra_channel_s_edid,
