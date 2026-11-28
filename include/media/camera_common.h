@@ -152,6 +152,13 @@ struct camera_common_framesync {
 struct tegracam_device ;
 struct camera_common_data;
 
+/*
+ * Command for v4l2_subdev_core_ops.command: ask the sensor driver whether the
+ * current configuration (format, binning, ...) can be streamed. Called by the
+ * VI channel before STREAMON; a non-zero result rejects STREAMON.
+ */
+#define TEGRACAM_SD_CMD_READY_TO_STREAM		0x56430001
+
 struct camera_common_sensor_ops {
 	u32 numfrmfmts;
 	const struct camera_common_frmfmt *frmfmt_table;
@@ -169,6 +176,8 @@ struct camera_common_sensor_ops {
 	int (*set_mode)(struct tegracam_device *tc_dev);
 	int (*start_streaming)(struct tegracam_device *tc_dev);
 	int (*stop_streaming)(struct tegracam_device *tc_dev);
+	/* optional: return 0 if the current configuration can be streamed */
+	int (*ready_to_stream)(struct tegracam_device *tc_dev);
 };
 
 struct tegracam_sensor_data {
